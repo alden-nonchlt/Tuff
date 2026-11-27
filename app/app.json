@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Karpagam Turf",
+    "slug": "karpagam-turf",
+    "version": "1.0.0",
+    "scheme": "kaheturf",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.karpagam.turf"
+    },
+    "android": {
+      "package": "com.karpagam.turf",
+      "adaptiveIcon": {
+        "backgroundColor": "#086B3A",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "platforms": ["ios", "android"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow KAHE Turf to scan booking QR codes.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ]
+    ]
+  }
+}

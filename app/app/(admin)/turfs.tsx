@@ -1,0 +1,15 @@
+import { useCallback, useState } from "react";
+import { View, Text, FlatList, TouchableOpacity, StatusBar, ActivityIndicator, Alert } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import { getApi } from "@/src/services/api";
+import { Turf } from "@/src/types";
+import { colors, radius, spacing, typography } from "@/src/theme";
+
+export default function ManageTurfs() {
+  const router = useRouter(); const [items, setItems] = useState<Turf[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
+  const load = useCallback(async () => { try { setError(""); setItems(await getApi().getTurfs()); } catch (e) { setError(e instanceof Error ? e.message : "Could not load turfs."); } finally { setLoading(false); } }, []);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const toggle = (item: Turf) => Alert.alert(`${item.enabled ? "Close" : "Open"} ${item.name}?`, item.enabled ? "Students will no longer be able to book this turf." : "This turf will be available for booking.", [{ text: "Cancel", style: "cancel" }, { text: item.enabled ? "Close turf" : "Open turf", onPress: async () => { try { await getApi().setTurfEnabled(item.id, !item.enabled); await load(); } catch (e) { setError(e instanceof Error ? e.message : "Could not update turf."); } } }]);
+  return <View style={{ flex: 1, backgroundColor: colors.surfaceTint }}><StatusBar barStyle="dark-content" /><View style={{ padding: spacing.page, backgroundColor: colors.surface }}><TouchableOpacity onPress={() => router.back()}><Text style={{ color: colors.primary, fontWeight: "700" }}>‹  Dashboard</Text></TouchableOpacity><Text style={{ ...typography.headlineLg, color: colors.onSurface, marginTop: spacing.md }}>Manage turfs</Text><Text style={{ ...typography.bodySm, color: colors.onSurfaceMuted, marginTop: 4 }}>Change whether each turf accepts bookings.</Text></View>
+    {loading ? <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} /> : <FlatList data={items} keyExtractor={(t) => t.id} contentContainerStyle={{ padding: spacing.page }} ListEmptyComponent={<Text style={{ color: colors.error }}>{error}</Text>} renderItem={({ item }) => <View style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.outlineVariant, borderRadius: radius.xl, padding: spacing.lg, marginBottom: spacing.md }}><Text style={{ ...typography.titleLg, color: colors.onSurface }}>{item.name}</Text><Text style={{ ...typography.bodySm, color: colors.onSurfaceMuted, marginTop: 5 }}>{item.description || "Campus turf facility"}</Text><TouchableOpacity onPress={() => toggle(item)} style={{ marginTop: spacing.md, padding: 12, borderRadius: radius.lg, alignItems: "center", backgroundColor: item.enabled ? colors.surfaceTint : colors.primary, borderWidth: 1, borderColor: item.enabled ? colors.outlineVariant : colors.primary }}><Text style={{ color: item.enabled ? colors.primary : colors.onPrimary, fontWeight: "700" }}>{item.enabled ? "Open · Tap to close" : "Closed · Tap to open"}</Text></TouchableOpacity></View>} />}</View>;
+}

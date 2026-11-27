@@ -1,0 +1,15 @@
+import { useCallback, useState } from "react";
+import { View, Text, FlatList, TouchableOpacity, StatusBar, ActivityIndicator, TextInput } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import { getApi } from "@/src/services/api";
+import { Booking } from "@/src/types";
+import { colors, radius, spacing, typography } from "@/src/theme";
+
+export default function AdminBookings() {
+  const router = useRouter(); const [items, setItems] = useState<Booking[]>([]); const [loading, setLoading] = useState(true); const [query, setQuery] = useState(""); const [error, setError] = useState("");
+  const load = useCallback(async () => { try { setError(""); setItems(await getApi().getAllBookings()); } catch (e) { setError(e instanceof Error ? e.message : "Could not load bookings."); } finally { setLoading(false); } }, []);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const shown = items.filter((b) => [b.id, b.studentName, b.studentEmail, b.turfName ?? ""].some((v) => v.toLowerCase().includes(query.toLowerCase())));
+  return <View style={{ flex: 1, backgroundColor: colors.surfaceTint }}><StatusBar barStyle="dark-content" /><View style={{ padding: spacing.page, backgroundColor: colors.surface }}><TouchableOpacity onPress={() => router.back()}><Text style={{ color: colors.primary, fontWeight: "700" }}>‹  Dashboard</Text></TouchableOpacity><Text style={{ ...typography.headlineLg, color: colors.onSurface, marginTop: spacing.md }}>Bookings</Text><TextInput value={query} onChangeText={setQuery} placeholder="Search student, turf or booking ID" placeholderTextColor={colors.onSurfaceMuted} style={{ marginTop: spacing.md, borderWidth: 1, borderColor: colors.outlineVariant, borderRadius: radius.lg, backgroundColor: colors.surfaceTint, padding: 12, color: colors.onSurface }} /></View>
+    {loading ? <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} /> : <FlatList data={shown} keyExtractor={(b) => b.id} contentContainerStyle={{ padding: spacing.page, paddingBottom: 32 }} ListEmptyComponent={<Text style={{ color: error ? colors.error : colors.onSurfaceMuted, textAlign: "center", marginTop: 32 }}>{error || "No bookings found."}</Text>} renderItem={({ item }) => <View style={{ padding: spacing.lg, marginBottom: spacing.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.outlineVariant, borderRadius: radius.xl }}><View style={{ flexDirection: "row", justifyContent: "space-between" }}><Text style={{ ...typography.titleMd, color: colors.onSurface }}>{item.studentName}</Text><Text style={{ ...typography.labelSm, color: item.status === "confirmed" ? colors.primary : colors.onSurfaceMuted }}>{item.status.replaceAll("_", " ")}</Text></View><Text style={{ ...typography.bodySm, color: colors.onSurfaceMuted, marginTop: 6 }}>{item.turfName} · {item.date}</Text><Text style={{ ...typography.bodySm, color: colors.onSurfaceMuted, marginTop: 2 }}>{item.slotStart}–{item.slotEnd} · {item.id}</Text><Text style={{ ...typography.fine, color: colors.onSurfaceMuted, marginTop: 3 }}>{item.studentEmail}</Text></View>} />}</View>;
+}
